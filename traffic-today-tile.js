@@ -6,7 +6,12 @@ function flag(cc){if(!cc||cc.length!==2)return '';return cc.toUpperCase().split(
 function argVal(k){try{const a=typeof $argument!=='undefined'?String($argument||''):'';for(const kv of a.split('&')){const[key,v]=kv.split('=');if(key===k)return decodeURIComponent(v||'')}}catch(e){}return ''}
 function getJSON(url,headers){return new Promise(r=>{try{$httpClient.get({url,headers:headers||{},timeout:4},(err,resp,data)=>{if(err||!data)return r(null);try{r(typeof data==='string'?JSON.parse(data):data)}catch(e){r(null)}})}catch(e){r(null)}})}
 async function today(){
-  const port=argVal('port')||'9090',token=argVal('token')
+  const port=argVal('port')||'9090'
+  let token=argVal('token')
+  try{
+    if(token){$persistentStore.write(token,'traffic-tile-token')}
+    else{token=$persistentStore.read('traffic-tile-token')||''}
+  }catch(e){}
   const headers=token?{Authorization:'Bearer '+token}:{}
   const j=await getJSON('http://127.0.0.1:'+port+'/traffic/history?step=day',headers)
   if(!j||!j.points||!j.points.length)return null
