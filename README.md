@@ -13,7 +13,7 @@ Stash 首页 Tile，文字版显示今日流量、代理/直连拆分和当前�
 ## 直接取用
 
 1. 在 Stash 设置 → 外部访问 → 开启「启用外部控制」，设置一个 API 密钥，记下控制端口（默认 9090）。
-2. 点链接导入覆写：https://link.stash.ws/install-override/raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/traffic-today.stoverride
+2. 点链接导入覆写：https://link.stash.ws/install-override/raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/traffic-day.stoverride
 3. 打开覆写编辑，把 `argument: 'port=9090&token='` 里 `token=` 后面填上你的 API 密钥；端口不是 9090 就一起改 `port`。
 4. 回 Stash 首页，刷新 Tile 即可，每 15 秒自动更新。
 
@@ -34,7 +34,7 @@ Stash 首页 Tile，文字版显示今日流量、代理/直连拆分和当前�
 
 ## 文件
 
-- `traffic-today.stoverride`：覆写文件，导入这个
-- `traffic-today-tile.js`：Tile 脚本
+- `traffic-day.stoverride`：覆写文件，导入这个
+- `traffic-day-tile.js`：Tile 脚本
 - `traffic-usage.stoverride` / `traffic-usage-tile.js`：上一版（累计口径），保留备查
 - `ip-traffic.stoverride` / `ip-traffic-tile.js`：旧版，保留备查
