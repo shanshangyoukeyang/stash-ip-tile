@@ -1,0 +1,13 @@
+name: IP 信息 Tile 面板 Plus
+desc: 出口地区/运营商 + 实时速度 + 累计流量 (Stash 5.0+)
+tiles:
+  - name: ip-traffic-tile
+    interval: 15
+    title: '出口 · 流量'
+    content: '加载中...'
+    icon: globe.asia.australia.fill
+    backgroundColor: '#0C9DFA'
+script-providers:
+  ip-traffic-tile:
+    url: https://raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/ip-traffic-tile.js
+    interval: 86400
