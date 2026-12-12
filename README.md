@@ -36,5 +36,3 @@ Stash 首页 Tile，文字版显示今日流量、代理/直连拆分和当前�
 
 - `traffic-local.stoverride`：覆写文件，导入这个
 - `traffic-local-tile.js`：Tile 脚本
-- `traffic-usage.stoverride` / `traffic-usage-tile.js`：上一版（累计口径），保留备查
-- `ip-traffic.stoverride` / `ip-traffic-tile.js`：旧版，保留备查
