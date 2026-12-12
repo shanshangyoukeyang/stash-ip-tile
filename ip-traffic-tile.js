@@ -43,7 +43,21 @@ function apiGet(path) {
     const done = v => { if (!settled) { settled = true; resolve(normalizeApi(v)) } }
     const fail = e => { apiError = String((e && e.message) || e || 'no response'); done(null) }
     try {
-      if (typeof $httpAPI === 'undefined') { fail('$httpAPI unavailable, need Stash 5.0+'); return }
+      if (typeof $httpAPI === 'undefined') {
+        // Tile context may not inject $httpAPI: fall back to local external-control API.
+        // Optional argument: port=9090&token=YOUR_KEY (fill locally, never commit token)
+        let port = '9090', token = ''
+        try {
+          const a = typeof $argument !== 'undefined' ? String($argument || '') : ''
+          a.split('&').forEach(kv => { const [k, v] = kv.split('='); if (k === 'port') port = v; if (k === 'token') token = decodeURIComponent(v || '') })
+        } catch (e) {}
+        const headers = token ? { Authorization: 'Bearer ' + token } : {}
+        $httpClient.get({ url: 'http://127.0.0.1:' + port + path, headers, timeout: 3 }, (err, resp, data) => {
+          if (err || !data) fail('open external access 9090'); else done(data)
+        })
+        setTimeout(() => { if (!settled) fail('open external access 9090') }, 3500)
+        return
+      }
       const r = $httpAPI('GET', path, (err, result) => err ? fail(err) : done(result))
       if (r && typeof r.then === 'function') r.then(done).catch(fail)
       setTimeout(() => { if (!settled) fail('timeout') }, 3000)
@@ -147,8 +161,8 @@ async function main() {
     const down = Number(traffic.down) || 0
     const tu = Number(traffic.total_up) || 0
     const td = Number(traffic.total_down) || 0
-    speedLine = '↑ ' + fmtSpeed(up) + '   ↓ ' + fmtSpeed(down)
-    totalLine = '已用 ' + fmtBytes(tu + td)
+    speedLine = '↓ ' + fmtBytes(td) + '  ↑ ' + fmtBytes(tu)
+    totalLine = '已用 ' + fmtBytes(tu + td) + '  (↓' + fmtSpeed(down) + ' ↑' + fmtSpeed(up) + ')'
   }
 
   const lines = [regionLine, speedLine, totalLine].filter(Boolean)
