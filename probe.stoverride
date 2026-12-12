@@ -1,0 +1,14 @@
+name: 接口探针 Tile
+desc: 试探 Stash 流量统计接口
+tiles:
+  - name: probe-tile
+    interval: 60
+    argument: 'port=9090&token='
+    title: '接口探针'
+    content: '探测中...'
+    icon: antenna.radiowaves.left.and.right
+    backgroundColor: '#663399'
+script-providers:
+  probe-tile:
+    url: https://raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/probe-tile.js
+    interval: 86400
