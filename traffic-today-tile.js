@@ -30,9 +30,8 @@ async function region(){
   const lines=[]
   if(t){
     lines.push(fmt(t.pu+t.pd+t.du+t.dd))
-    lines.push('↓ '+fmt(t.pd+t.dd)+'   ↑ '+fmt(t.pu+t.du))
     lines.push('代理 '+fmt(t.pu+t.pd)+' · 直连 '+fmt(t.du+t.dd))
   }else{lines.push('流量读不到');lines.push('请开外部访问并填 token')}
-  if(r){lines.push(r.place);if(r.isp)lines.push(r.isp)}
+  if(r){lines.push(r.place)}
   $done({title:'流量用量 · 今天',content:lines.join('\n'),icon:'chart.bar.fill',backgroundColor:'#0C9DFA'})
 })().catch(e=>$done({title:'流量用量 · 今天',content:'脚本异常: '+((e&&e.message)||e)}))
