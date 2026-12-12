@@ -9,5 +9,5 @@ tiles:
     backgroundColor: '#0C9DFA'
 script-providers:
   ip-traffic-tile:
-    url: https://raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/ip-traffic-tile.js
+    url: https://raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/ip-traffic-tile.js?v=2
     interval: 86400
