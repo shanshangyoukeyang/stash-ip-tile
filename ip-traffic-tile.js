@@ -2,7 +2,7 @@
 // 适用：Stash iOS / tvOS / macOS 5.0+（用到 $httpAPI、$utils、顶层 await 的 Promise 写法）
 // 地区查询走代理（当前策略组），流量/速度走本地控制 API（不经过代理、无需密钥）
 
-const CACHE_KEY = 'ip-tile-region-v2'
+const CACHE_KEY = 'ip-tile-region-v3'
 const REGION_TTL = 600 // 地区信息缓存 10 分钟，速度每次刷新都取
 
 function fmtBytes(n) {
@@ -31,14 +31,23 @@ function httpGet(url, timeout) {
 }
 
 // $httpAPI 同时支持 Promise 与 callback，这里统一成 Promise
+let apiError = ''
+function normalizeApi(v) {
+  if (typeof v === 'string') { try { v = JSON.parse(v) } catch (e) { return null } }
+  if (v && typeof v === 'object' && v.data && typeof v.data === 'object') v = v.data
+  return v && typeof v === 'object' ? v : null
+}
 function apiGet(path) {
   return new Promise(resolve => {
     let settled = false
-    const done = v => { if (!settled) { settled = true; resolve(v) } }
+    const done = v => { if (!settled) { settled = true; resolve(normalizeApi(v)) } }
+    const fail = e => { apiError = String((e && e.message) || e || 'no response'); done(null) }
     try {
-      const r = $httpAPI('GET', path, (err, result) => done(err ? null : result))
-      if (r && typeof r.then === 'function') r.then(done).catch(() => done(null))
-    } catch (e) { done(null) }
+      if (typeof $httpAPI === 'undefined') { fail('$httpAPI unavailable, need Stash 5.0+'); return }
+      const r = $httpAPI('GET', path, (err, result) => err ? fail(err) : done(result))
+      if (r && typeof r.then === 'function') r.then(done).catch(fail)
+      setTimeout(() => { if (!settled) fail('timeout') }, 3000)
+    } catch (e) { fail(e) }
   })
 }
 
@@ -52,8 +61,8 @@ async function getTraffic() {
   let norm = t && {
     up: pick(t, ['up', 'uploadSpeed', 'upload']),
     down: pick(t, ['down', 'downloadSpeed', 'download']),
-    total_up: pick(t, ['total_up', 'totalUp', 'uploadTotal']),
-    total_down: pick(t, ['total_down', 'totalDown', 'downloadTotal'])
+    total_up: pick(t, ['upTotal', 'total_up', 'totalUp', 'uploadTotal']),
+    total_down: pick(t, ['downTotal', 'total_down', 'totalDown', 'downloadTotal'])
   }
   // 若 /traffic 无有效数据，尝试 Stash 扩展端点
   if (!norm || (!norm.up && !norm.down && !norm.total_up && !norm.total_down)) {
@@ -62,9 +71,17 @@ async function getTraffic() {
       norm = {
         up: pick(s, ['up', 'uploadSpeed', 'upload', 'speedUp']),
         down: pick(s, ['down', 'downloadSpeed', 'download', 'speedDown']),
-        total_up: pick(s, ['total_up', 'totalUp', 'uploadTotal', 'totalUpload']),
-        total_down: pick(s, ['total_down', 'totalDown', 'downloadTotal', 'totalDownload'])
+        total_up: pick(s, ['upTotal', 'total_up', 'totalUp', 'uploadTotal', 'totalUpload']),
+        total_down: pick(s, ['downTotal', 'total_down', 'totalDown', 'downloadTotal', 'totalDownload'])
       }
+    }
+  }
+  if (!norm || (!norm.total_up && !norm.total_down)) {
+    const c = await apiGet('/connections')
+    if (c) {
+      norm = norm || { up: 0, down: 0, total_up: 0, total_down: 0 }
+      norm.total_up = norm.total_up || pick(c, ['uploadTotal', 'upTotal'])
+      norm.total_down = norm.total_down || pick(c, ['downloadTotal', 'downTotal'])
     }
   }
   return norm
@@ -123,8 +140,8 @@ async function main() {
   }
 
   // 速度行 + 累计流量行
-  let speedLine = ''
-  let totalLine = ''
+  let speedLine = '↑ —   ↓ — 速度不可用'
+  let totalLine = '已用 —' + (apiError ? ' (' + apiError + ')' : '')
   if (traffic) {
     const up = Number(traffic.up) || 0
     const down = Number(traffic.down) || 0
