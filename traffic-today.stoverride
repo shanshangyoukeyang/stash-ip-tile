@@ -10,5 +10,5 @@ tiles:
     backgroundColor: '#0C9DFA'
 script-providers:
   traffic-today-tile:
-    url: https://raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/traffic-today-tile.js?v=2
+    url: https://raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/traffic-today-tile.js?v=3
     interval: 86400

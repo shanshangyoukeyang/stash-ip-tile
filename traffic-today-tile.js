@@ -20,9 +20,10 @@ async function today(){
   })
   return {pu,pd,du,dd}
 }
+function zh(s){const m={'東京':'东京','大阪':'大阪','香港':'香港','臺灣':'台湾','台灣':'台湾','新加坡':'新加坡','韓國':'韩国','首爾':'首尔','美國':'美国','洛杉磯':'洛杉矶','聖荷西':'圣何塞','舊金山':'旧金山','英國':'英国','倫敦':'伦敦','德國':'德国','法蘭克福':'法兰克福','荷蘭':'荷兰','阿姆斯特丹':'阿姆斯特丹','澳大利亞':'澳大利亚','悉尼':'悉尼'};return m[s]||s}
 async function region(){
-  const j=await getJSON('https://ipwho.is/')
-  if(j&&j.success!==false)return{place:flag(j.country_code)+[j.country,j.city].filter(Boolean).join(' · '),isp:[j.connection&&(j.connection.isp||j.connection.org),j.connection&&j.connection.asn?'AS'+j.connection.asn:''].filter(Boolean).join(' ')}
+  const j=await getJSON('https://ipwho.is/?lang=zh-CN')
+  if(j&&j.success!==false)return{place:flag(j.country_code)+[zh(j.country),zh(j.city)].filter(Boolean).join(' · '),isp:[j.connection&&(j.connection.isp||j.connection.org),j.connection&&j.connection.asn?'AS'+j.connection.asn:''].filter(Boolean).join(' ')}
   return null
 }
 ;(async()=>{
