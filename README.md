@@ -6,15 +6,16 @@ Stash 首页 Tile，文字版显示累计流量和当前节点地址，样子接
 
 显示内容：
 
-- 累计流量总量
-- 下载 / 上传累计量
+- 今日流量总量
+- 今日下载 / 上传量
+- 今日代理 / 直连拆分
 - 节点所在国家、城市
 - 节点运营商和 ASN
 
 ## 直接取用
 
 1. 在 Stash 设置 → 外部访问 → 开启「启用外部控制」，设置一个 API 密钥，记下控制端口（默认 9090）。
-2. 点链接导入覆写：https://link.stash.ws/install-override/raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/traffic-usage.stoverride
+2. 点链接导入覆写：https://link.stash.ws/install-override/raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/traffic-today.stoverride
 3. 打开覆写编辑，把 `argument: 'port=9090&token='` 里 `token=` 后面填上你的 API 密钥；端口不是 9090 就一起改 `port`。
 4. 回 Stash 首页，刷新 Tile 即可，每 15 秒自动更新。
 
@@ -22,13 +23,13 @@ Stash 首页 Tile，文字版显示累计流量和当前节点地址，样子接
 
 ## 说明
 
-- 流量数字是本次连接以来的累计上下行，不是「今天 / 本月」口径。
-- Tile 只能显示纯文字，没有进度条，也没有代理 / 直连拆分，那是 Stash 原生卡片才有的数据。
+- 流量数字是今天的口径，含代理 / 直连拆分，来自 Stash 5.1 流量统计接口 `/traffic/history?step=day`。
+- Tile 只能显示纯文字，没有进度条和今天/本月/上月切换，那是 Stash 原生卡片才有的样子。
 - 流量数据走本机外部控制接口 `127.0.0.1:9090` 读取，不经过代理；节点地址通过当前代理查询出口 IP 得到。
 - 适用于 Stash 5.1.0 实测通过。
 
 ## 文件
 
-- `traffic-usage.stoverride`：覆写文件，导入这个
+- `traffic-today.stoverride`：覆写文件，导入这个
 - `traffic-usage-tile.js`：Tile 脚本
 - `ip-traffic.stoverride` / `ip-traffic-tile.js`：旧版，保留备查

@@ -1,0 +1,38 @@
+// Stash Tile · 今日流量用量 + 代理/直连 + 节点地址
+// 数据：本机外部控制接口 /traffic/history?step=day（Stash 5.1 流量统计）
+// argument: port=9090&token=你的API密钥（只填本地，不要提交到 GitHub）
+function fmt(n){n=Number(n)||0;const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return (i===0?n.toFixed(0):(n>=100?n.toFixed(0):n.toFixed(1)))+' '+u[i]}
+function flag(cc){if(!cc||cc.length!==2)return '';return cc.toUpperCase().split('').map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join('')+' '}
+function argVal(k){try{const a=typeof $argument!=='undefined'?String($argument||''):'';for(const kv of a.split('&')){const[key,v]=kv.split('=');if(key===k)return decodeURIComponent(v||'')}}catch(e){}return ''}
+function getJSON(url,headers){return new Promise(r=>{try{$httpClient.get({url,headers:headers||{},timeout:4},(err,resp,data)=>{if(err||!data)return r(null);try{r(typeof data==='string'?JSON.parse(data):data)}catch(e){r(null)}})}catch(e){r(null)}})}
+async function today(){
+  const port=argVal('port')||'9090',token=argVal('token')
+  const headers=token?{Authorization:'Bearer '+token}:{}
+  const j=await getJSON('http://127.0.0.1:'+port+'/traffic/history?step=day',headers)
+  if(!j||!j.points||!j.points.length)return null
+  let pu=0,pd=0,du=0,dd=0
+  const todayStart=new Date();todayStart.setHours(0,0,0,0)
+  const startSec=Math.floor(todayStart.getTime()/1000)
+  j.points.forEach(p=>{
+    if(p.start&&p.start<startSec)return
+    if(p.proxy){pu+=p.proxy.upload||0;pd+=p.proxy.download||0}
+    if(p.direct){du+=p.direct.upload||0;dd+=p.direct.download||0}
+  })
+  return {pu,pd,du,dd}
+}
+async function region(){
+  const j=await getJSON('https://ipwho.is/')
+  if(j&&j.success!==false)return{place:flag(j.country_code)+[j.country,j.city].filter(Boolean).join(' · '),isp:[j.connection&&(j.connection.isp||j.connection.org),j.connection&&j.connection.asn?'AS'+j.connection.asn:''].filter(Boolean).join(' ')}
+  return null
+}
+;(async()=>{
+  const[t,r]=await Promise.all([today(),region()])
+  const lines=[]
+  if(t){
+    lines.push(fmt(t.pu+t.pd+t.du+t.dd))
+    lines.push('↓ '+fmt(t.pd+t.dd)+'   ↑ '+fmt(t.pu+t.du))
+    lines.push('代理 '+fmt(t.pu+t.pd)+' · 直连 '+fmt(t.du+t.dd))
+  }else{lines.push('流量读不到');lines.push('请开外部访问并填 token')}
+  if(r){lines.push(r.place);if(r.isp)lines.push(r.isp)}
+  $done({title:'流量用量 · 今天',content:lines.join('\n'),icon:'chart.bar.fill',backgroundColor:'#0C9DFA'})
+})().catch(e=>$done({title:'流量用量 · 今天',content:'脚本异常: '+((e&&e.message)||e)}))
