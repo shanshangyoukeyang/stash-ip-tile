@@ -16,10 +16,7 @@ async function today(){
   const j=await getJSON('http://127.0.0.1:'+port+'/traffic/history?step=day',headers)
   if(!j||!j.points||!j.points.length)return null
   let pu=0,pd=0,du=0,dd=0
-  const todayStart=new Date();todayStart.setHours(0,0,0,0)
-  const startSec=Math.floor(todayStart.getTime()/1000)
   j.points.forEach(p=>{
-    if(p.start&&p.start<startSec)return
     if(p.proxy){pu+=p.proxy.upload||0;pd+=p.proxy.download||0}
     if(p.direct){du+=p.direct.upload||0;dd+=p.direct.download||0}
   })
