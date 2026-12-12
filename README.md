@@ -15,7 +15,7 @@ Stash 首页 Tile，文字版显示今日流量、代理/直连拆分和当前�
 1. 在 Stash 设置 → 外部访问 → 开启「启用外部控制」，设置一个 API 密钥，记下控制端口（默认 9090）。
 2. 点链接导入覆写：https://link.stash.ws/install-override/raw.githubusercontent.com/shanshangyoukeyang/stash-ip-tile/main/traffic-local.stoverride
 3. 打开覆写编辑，把 `argument: 'port=9090&token='` 里 `token=` 后面填上你的 API 密钥；端口不是 9090 就一起改 `port`。
-4. 回 Stash 首页，刷新 Tile 即可，每 15 秒自动更新。
+4. 回 Stash 首页，刷新 Tile 即可，每 15 秒自动更新。token 填一次后脚本会存入持久存储，覆写远程更新清掉 argument 也不会丢，不用重复填。
 
 > API 密钥只填在你自己设备本地，不要提交到 GitHub，也不要分享给别人。填了密钥的覆写文件也不要导出分享，等于把密钥给人。
 
