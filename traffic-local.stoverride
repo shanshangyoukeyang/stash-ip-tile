@@ -2,7 +2,7 @@ name: 流量用量 Tile 本地版
 desc: 今日流量(本地零点) + 代理/直连 + 节点地址
 tiles:
   - name: traffic-local-tile
-    interval: 15
+    interval: 60
     argument: 'port=9090&token='
     title: '流量用量 · 今天'
     content: '加载中...'
